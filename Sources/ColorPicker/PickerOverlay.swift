@@ -26,6 +26,33 @@ final class ScreenShot {
     }
 }
 
+/// Prüft die Bildschirmaufnahme-Freigabe mit einer echten Abfrage statt nur über CGPreflight.
+@MainActor
+enum CaptureAccess {
+    static var granted = CGPreflightScreenCaptureAccess()
+
+    static func check() async -> Bool {
+        if CGPreflightScreenCaptureAccess() { granted = true; return true }
+        do {
+            _ = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+            granted = true
+        } catch {
+            granted = false
+        }
+        return granted
+    }
+
+    /// Startet die App neu (nötig, damit macOS eine frisch erteilte Freigabe übernimmt).
+    static func relaunch() {
+        let url = Bundle.main.bundleURL
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = ["-c", "sleep 0.8; open \"\(url.path)\""]
+        try? task.run()
+        NSApp.terminate(nil)
+    }
+}
+
 /// Steuert den Pick-Vorgang: Bildschirme einfrieren, Overlay zeigen, Klick auswerten.
 @MainActor
 final class PickerController {
@@ -38,18 +65,18 @@ final class PickerController {
         guard !running else { return }
         running = true
         self.onPick = onPick
-        guard CGPreflightScreenCaptureAccess() else {
-            CGRequestScreenCaptureAccess()
-            systemSampler()
-            return
-        }
+        // Nicht auf CGPreflightScreenCaptureAccess verlassen (liefert nach dem Freigeben oft noch „nein“),
+        // sondern direkt aufnehmen; klappt das nicht, Apples Pipette als Ersatz.
         Task {
             do {
                 let shots = try await Self.capture()
                 guard !shots.isEmpty else { systemSampler(); return }
+                CaptureAccess.granted = true
                 show(shots)
             } catch {
                 NSLog("ColorPicker: Aufnahme fehlgeschlagen: \(error)")
+                CaptureAccess.granted = false
+                if !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
                 systemSampler()
             }
         }

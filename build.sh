@@ -4,7 +4,7 @@
 #   ./build.sh --release  -> zusätzlich notarisierte DMG in dist/ erzeugen (zum Weitergeben)
 set -e
 cd "$(dirname "$0")"
-VERSION="1.0"
+VERSION="1.0.1"
 BUILD="$(date +%Y%m%d%H%M)"
 SIGN_ID="${SIGN_ID:-Developer ID Application: Finlay Sippel (R35VV5N63J)}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-TextBoxNotary}"

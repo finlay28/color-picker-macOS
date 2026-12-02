@@ -5,7 +5,7 @@ struct PopoverView: View {
     @ObservedObject var store: ColorStore
     var onPick: () -> Void
     @State private var login = LaunchAtLogin.enabled
-    @State private var hasCapture = CGPreflightScreenCaptureAccess()
+    @State private var hasCapture = CaptureAccess.granted
 
     private let cardHeight: CGFloat = 54   // Swatch 38 + 2×8 Innenabstand
     private let cardGap: CGFloat = 6
@@ -19,17 +19,23 @@ struct PopoverView: View {
             }
 
             if !hasCapture {
-                Button {
-                    CGRequestScreenCaptureAccess()
-                    NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
-                } label: {
-                    Label("Bildschirmaufnahme freigeben für die Lupe", systemImage: "exclamationmark.triangle.fill")
+                HStack(spacing: 6) {
+                    Label("Bildschirmaufnahme fehlt", systemImage: "exclamationmark.triangle.fill")
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(.orange)
-                        .padding(.horizontal, 8).frame(height: 22)
+                    Spacer(minLength: 4)
+                    Button("Freigeben") {
+                        CGRequestScreenCaptureAccess()
+                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
+                    }
+                    Button("Neu starten") { CaptureAccess.relaunch() }
+                        .help("Nach dem Freigeben nötig, damit macOS die Freigabe übernimmt")
                 }
-                .buttonStyle(.plain)
-                .glass(Capsule(), interactive: true, tint: .orange.opacity(0.15))
+                .controlSize(.small)
+                .font(.system(size: 10.5))
+                .padding(.leading, 10).padding(.trailing, 4)
+                .frame(height: 28)
+                .glass(Capsule(), tint: .orange.opacity(0.12))
             }
 
             if let latest = store.latest {
@@ -64,7 +70,7 @@ struct PopoverView: View {
         }
         .padding(10)
         .frame(width: 310)
-        .onAppear { hasCapture = CGPreflightScreenCaptureAccess() }
+        .onAppear { Task { hasCapture = await CaptureAccess.check() } }
     }
 }
 
