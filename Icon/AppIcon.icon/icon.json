@@ -1,0 +1,94 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.17255,0.18039,0.23137,1.00000",
+      "srgb:0.05098,0.05490,0.07843,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "name": "Pipette",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Eyedropper.svg",
+          "name": "Eyedropper",
+          "position": {
+            "scale": 1.12,
+            "translation-in-points": [
+              0,
+              -20
+            ]
+          }
+        },
+        {
+          "glass": true,
+          "image-name": "Tube.svg",
+          "name": "Tube",
+          "position": {
+            "scale": 1.12,
+            "translation-in-points": [
+              0,
+              -20
+            ]
+          }
+        }
+      ],
+      "lighting": "combined",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.25
+      }
+    },
+    {
+      "name": "Farben",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Red.svg",
+          "name": "Red",
+          "blend-mode": "plus-lighter"
+        },
+        {
+          "glass": true,
+          "image-name": "Green.svg",
+          "name": "Green",
+          "blend-mode": "plus-lighter"
+        },
+        {
+          "glass": true,
+          "image-name": "Blue.svg",
+          "name": "Blue",
+          "blend-mode": "plus-lighter"
+        }
+      ],
+      "position": {
+        "scale": 0.88,
+        "translation-in-points": [
+          0,
+          -6
+        ]
+      },
+      "lighting": "combined",
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.45
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}
