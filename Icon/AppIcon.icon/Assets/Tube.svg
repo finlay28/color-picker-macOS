@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg width="1024px" height="1024px" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
-  <g transform="rotate(45 512 548)" fill="#26272C">
-    <rect x="478" y="262" width="68" height="196" rx="12"/>
-    <path d="M482,448 L542,448 L520,532 Q512,556 504,532 Z"/>
+  <g transform="translate(705 345) rotate(35) scale(0.65) translate(-512 -600)" fill="#C4CBD6">
+    <rect x="466" y="362" width="92" height="138" rx="14"/><path d="M470,490 L554,490 L524,580 Q512,606 500,580 Z"/>
   </g>
 </svg>

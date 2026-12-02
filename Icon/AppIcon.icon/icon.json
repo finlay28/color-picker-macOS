@@ -1,94 +1,37 @@
 {
-  "fill": {
-    "linear-gradient": [
-      "srgb:0.17255,0.18039,0.23137,1.00000",
-      "srgb:0.05098,0.05490,0.07843,1.00000"
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:1.00000,0.97647,0.94902,1.00000",
+      "srgb:0.93333,0.90196,0.86275,1.00000"
     ]
   },
-  "groups": [
+  "groups" : [
     {
-      "name": "Pipette",
-      "layers": [
-        {
-          "glass": true,
-          "image-name": "Eyedropper.svg",
-          "name": "Eyedropper",
-          "position": {
-            "scale": 1.12,
-            "translation-in-points": [
-              0,
-              -20
-            ]
-          }
-        },
-        {
-          "glass": true,
-          "image-name": "Tube.svg",
-          "name": "Tube",
-          "position": {
-            "scale": 1.12,
-            "translation-in-points": [
-              0,
-              -20
-            ]
-          }
-        }
+      "name" : "Pipette",
+      "layers" : [
+        { "glass" : true, "image-name" : "Liquid.svg", "name" : "Flüssigkeit" },
+        { "glass" : true, "image-name" : "Tube.svg", "name" : "Röhrchen" },
+        { "glass" : true, "image-name" : "Bulb.svg", "name" : "Ball" },
+        { "glass" : true, "image-name" : "Drop.svg", "name" : "Tropfen" }
       ],
-      "lighting": "combined",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.6
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.25
-      }
+      "lighting" : "combined",
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "specular" : true,
+      "translucency" : { "enabled" : true, "value" : 0.3 }
     },
     {
-      "name": "Farben",
-      "layers": [
-        {
-          "glass": true,
-          "image-name": "Red.svg",
-          "name": "Red",
-          "blend-mode": "plus-lighter"
-        },
-        {
-          "glass": true,
-          "image-name": "Green.svg",
-          "name": "Green",
-          "blend-mode": "plus-lighter"
-        },
-        {
-          "glass": true,
-          "image-name": "Blue.svg",
-          "name": "Blue",
-          "blend-mode": "plus-lighter"
-        }
+      "name" : "Logo",
+      "layers" : [
+        { "glass" : true, "image-name" : "LogoEmpty.svg", "name" : "Logo leer" },
+        { "glass" : true, "image-name" : "LogoFilled.svg", "name" : "Logo gefüllt" }
       ],
-      "position": {
-        "scale": 0.88,
-        "translation-in-points": [
-          0,
-          -6
-        ]
-      },
-      "lighting": "combined",
-      "shadow": {
-        "kind": "layer-color",
-        "opacity": 0.5
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": true,
-        "value": 0.45
-      }
+      "lighting" : "combined",
+      "shadow" : { "kind" : "layer-color", "opacity" : 0.5 },
+      "specular" : true,
+      "translucency" : { "enabled" : true, "value" : 0.35 }
     }
   ],
-  "supported-platforms": {
-    "squares": [
-      "macOS"
-    ]
+  "supported-platforms" : {
+    "squares" : [ "macOS" ]
   }
 }
