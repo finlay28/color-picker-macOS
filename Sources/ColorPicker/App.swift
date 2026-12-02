@@ -1,5 +1,6 @@
 import SwiftUI
 import ServiceManagement
+import Sparkle
 
 @main
 struct ColorPickerApp: App {
@@ -14,11 +15,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var item: NSStatusItem?
     private let popover = NSPopover()
     private let store = ColorStore.shared
+    /// Sparkle: prüft automatisch auf neue Versionen (Feed in Info.plist: SUFeedURL).
+    let updater = SPUStandardUpdaterController(startingUpdater: !CommandLine.arguments.contains("--render") && !CommandLine.arguments.contains("--capture-test"),
+                                               updaterDelegate: nil, userDriverDelegate: nil)
 
     func applicationDidFinishLaunching(_ n: Notification) {
         guard !CommandLine.arguments.contains("--render") else { return }
 
-        let hc = NSHostingController(rootView: PopoverView(store: store, onPick: { [weak self] in self?.startPick() }))
+        let hc = NSHostingController(rootView: PopoverView(store: store, onPick: { [weak self] in self?.startPick() },
+                                                      onCheckUpdates: { [weak self] in self?.checkForUpdates() }))
         hc.sizingOptions = [.preferredContentSize]
         popover.contentViewController = hc
         popover.behavior = .transient
@@ -31,6 +36,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             b.action = #selector(toggle)
         }
         item = it
+
+        // Diagnose: `--capture-test` prüft die Bildschirmaufnahme, schreibt ins Log und beendet sich
+        if CommandLine.arguments.contains("--capture-test") {
+            Task { @MainActor in
+                let b = Bundle.main
+                DiagLog.write("Test: Pfad=\(b.bundlePath) Version=\(b.infoDictionary?["CFBundleShortVersionString"] ?? "?") preflight=\(CGPreflightScreenCaptureAccess()) screens=\(NSScreen.screens.count)")
+                do {
+                    let shots = try await PickerController.capture()
+                    DiagLog.write("Test: OK, \(shots.count) Bildschirm(e): " + shots.map { "\($0.image.width)x\($0.image.height)" }.joined(separator: ", "))
+                } catch {
+                    DiagLog.write("Test: FEHLER \(error)")
+                }
+                NSApp.terminate(nil)
+            }
+            return
+        }
 
         // Debug: `--demo` öffnet Popover und Ergebnis-Fenster zum Anschauen
         if CommandLine.arguments.contains("--demo") {
@@ -52,6 +73,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         popover.show(relativeTo: b.bounds, of: b, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+    }
+
+    private func checkForUpdates() {
+        popover.performClose(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        updater.checkForUpdates(nil)
     }
 
     private func startPick() {
@@ -81,7 +108,7 @@ enum RenderMode {
             ]
             let view: AnyView = what == "result"
                 ? AnyView(ResultView(color: samples[0], onClose: {}))
-                : AnyView(PopoverView(store: ColorStore(sample: what == "empty" ? [] : samples), onPick: {}))
+                : AnyView(PopoverView(store: ColorStore(sample: what == "empty" ? [] : samples), onPick: {}, onCheckUpdates: {}))
             let host = NSHostingView(rootView: view.background(Color(white: 0.17)))
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 700), styleMask: [.borderless], backing: .buffered, defer: false)
             w.appearance = NSAppearance(named: .darkAqua); w.backgroundColor = NSColor(white: 0.16, alpha: 1)

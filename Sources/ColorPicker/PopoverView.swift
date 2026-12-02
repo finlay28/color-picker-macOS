@@ -4,6 +4,7 @@ import ServiceManagement
 struct PopoverView: View {
     @ObservedObject var store: ColorStore
     var onPick: () -> Void
+    var onCheckUpdates: () -> Void = {}
     @State private var login = LaunchAtLogin.enabled
     @State private var hasCapture = CaptureAccess.granted
 
@@ -15,7 +16,7 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 PickButton(action: onPick)   // füllt die ganze Breite bis zum ⋯-Button
-                SettingsMenu(store: store, login: $login, hasCapture: hasCapture)
+                SettingsMenu(store: store, login: $login, hasCapture: hasCapture, onCheckUpdates: onCheckUpdates)
             }
 
             if !hasCapture {
@@ -100,6 +101,7 @@ struct SettingsMenu: View {
     @ObservedObject var store: ColorStore
     @Binding var login: Bool
     let hasCapture: Bool
+    var onCheckUpdates: () -> Void = {}
 
     var body: some View {
         Menu {
@@ -109,6 +111,7 @@ struct SettingsMenu: View {
             }
             Button("Verlauf leeren") { withAnimation { store.clear() } }
                 .disabled(store.history.isEmpty)
+            Button("Nach Updates suchen …", action: onCheckUpdates)
             Divider()
             Button("Beenden") { NSApp.terminate(nil) }
         } label: {

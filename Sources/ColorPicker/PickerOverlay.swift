@@ -53,6 +53,20 @@ enum CaptureAccess {
     }
 }
 
+/// Diagnose-Log unter ~/Library/Logs/ColorPicker.log
+enum DiagLog {
+    static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/ColorPicker.log")
+    static func write(_ msg: String) {
+        NSLog("ColorPicker: \(msg)")
+        let line = "\(ISO8601DateFormatter().string(from: Date())) \(msg)\n"
+        if let h = try? FileHandle(forWritingTo: url) {
+            h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); try? h.close()
+        } else {
+            try? line.write(to: url, atomically: true, encoding: .utf8)
+        }
+    }
+}
+
 /// Steuert den Pick-Vorgang: Bildschirme einfrieren, Overlay zeigen, Klick auswerten.
 @MainActor
 final class PickerController {
@@ -70,11 +84,14 @@ final class PickerController {
         Task {
             do {
                 let shots = try await Self.capture()
-                guard !shots.isEmpty else { systemSampler(); return }
+                guard !shots.isEmpty else {
+                    DiagLog.write("Aufnahme lieferte keine Bildschirme (Screens: \(NSScreen.screens.count))")
+                    systemSampler(); return
+                }
                 CaptureAccess.granted = true
                 show(shots)
             } catch {
-                NSLog("ColorPicker: Aufnahme fehlgeschlagen: \(error)")
+                DiagLog.write("Aufnahme fehlgeschlagen: \(error) | preflight=\(CGPreflightScreenCaptureAccess())")
                 CaptureAccess.granted = false
                 if !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
                 systemSampler()
@@ -94,7 +111,7 @@ final class PickerController {
         }
     }
 
-    private static func capture() async throws -> [ScreenShot] {
+    static func capture() async throws -> [ScreenShot] {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         let me = content.applications.filter { $0.processID == getpid() }
         var out: [ScreenShot] = []
