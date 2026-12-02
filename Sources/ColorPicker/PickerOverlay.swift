@@ -53,6 +53,38 @@ enum CaptureAccess {
     }
 }
 
+/// Langes, feines Fadenkreuz (wie beim Screenshot-Tool) mit Lücke in der Mitte.
+/// Schwarze Linie mit weißem Rand, damit es auf hellem und dunklem Grund sichtbar ist.
+enum PrecisionCursor {
+    static let shared: NSCursor = {
+        let size: CGFloat = 49          // ungerade -> exakte Mitte
+        let c = size / 2
+        let gap: CGFloat = 4
+        let img = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
+            func arms(_ width: CGFloat, _ color: NSColor) {
+                color.setStroke()
+                let p = NSBezierPath()
+                p.lineWidth = width
+                p.lineCapStyle = .butt
+                p.move(to: NSPoint(x: 1, y: c));          p.line(to: NSPoint(x: c - gap, y: c))
+                p.move(to: NSPoint(x: c + gap, y: c));    p.line(to: NSPoint(x: size - 1, y: c))
+                p.move(to: NSPoint(x: c, y: 1));          p.line(to: NSPoint(x: c, y: c - gap))
+                p.move(to: NSPoint(x: c, y: c + gap));    p.line(to: NSPoint(x: c, y: size - 1))
+                p.stroke()
+            }
+            arms(3, NSColor.white.withAlphaComponent(0.9))   // Halo
+            arms(1, NSColor.black)                           // Linie
+            // kleiner Mittelpunkt
+            NSColor.white.withAlphaComponent(0.9).setFill()
+            NSBezierPath(ovalIn: NSRect(x: c - 1.5, y: c - 1.5, width: 3, height: 3)).fill()
+            NSColor.black.setFill()
+            NSBezierPath(ovalIn: NSRect(x: c - 0.75, y: c - 0.75, width: 1.5, height: 1.5)).fill()
+            return true
+        }
+        return NSCursor(image: img, hotSpot: NSPoint(x: c, y: c))
+    }()
+}
+
 /// Diagnose-Log unter ~/Library/Logs/ColorPicker.log
 enum DiagLog {
     static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/ColorPicker.log")
@@ -139,7 +171,7 @@ final class PickerController {
         for w in windows { w.orderFrontRegardless() }
         let active = windows.first { NSMouseInRect(mouse, $0.frame, false) } ?? windows.first
         active?.makeKey()
-        NSCursor.crosshair.set()
+        PrecisionCursor.shared.set()
         for w in windows { w.overlay.refreshFromMouse() }
     }
 
@@ -225,8 +257,8 @@ final class OverlayView: NSView {
         addTrackingArea(NSTrackingArea(rect: bounds, options: [.activeAlways, .mouseMoved, .mouseEnteredAndExited, .inVisibleRect, .cursorUpdate], owner: self))
     }
 
-    override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
-    override func cursorUpdate(with event: NSEvent) { NSCursor.crosshair.set() }
+    override func resetCursorRects() { addCursorRect(bounds, cursor: PrecisionCursor.shared) }
+    override func cursorUpdate(with event: NSEvent) { PrecisionCursor.shared.set() }
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
@@ -263,7 +295,7 @@ final class OverlayView: NSView {
             NSCursor.arrow.set()
             return
         }
-        NSCursor.crosshair.set()
+        PrecisionCursor.shared.set()
         let (px, py) = pixel(for: p)
         current = (px, py)
         placeLoupe(px: px, py: py, at: p)

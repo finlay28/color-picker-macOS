@@ -4,7 +4,7 @@
 #   ./build.sh --release  -> zusätzlich notarisierte DMG in dist/ erzeugen (zum Weitergeben)
 set -e
 cd "$(dirname "$0")"
-VERSION="1.2"
+VERSION="1.2.1"
 BUILD="$(date +%Y%m%d%H%M)"
 SIGN_ID="${SIGN_ID:-Developer ID Application: Finlay Sippel (R35VV5N63J)}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-TextBoxNotary}"
@@ -103,6 +103,8 @@ XML
   echo "Veröffentlichen: gh release create v$VERSION $DMG dist/appcast.xml --title \"Color Picker $VERSION\" --notes …"
 fi
 
+if [[ " $* " == *" --no-install "* ]]; then echo "Nicht installiert (--no-install)"; exit 0; fi
+
 # Installieren nach /Applications (alte Kopie aus ~/Applications entfernen)
 pkill -x ColorPicker 2>/dev/null || true
 sleep 0.5
@@ -110,4 +112,4 @@ rm -rf "$HOME/Applications/ColorPicker.app" "/Applications/ColorPicker.app"
 ditto "$APP" "/Applications/ColorPicker.app"
 spctl -a -vv "/Applications/ColorPicker.app" || true
 echo "Installiert: /Applications/ColorPicker.app"
-if [ "$1" != "--no-open" ]; then open "/Applications/ColorPicker.app"; fi
+if [[ " $* " != *" --no-open "* ]]; then open "/Applications/ColorPicker.app"; fi

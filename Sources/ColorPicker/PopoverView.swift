@@ -10,6 +10,7 @@ struct PopoverView: View {
 
     private let cardHeight: CGFloat = 54   // Swatch 38 + 2×8 Innenabstand
     private let cardGap: CGFloat = 6
+    private let bottomInset: CGFloat = 10
     private let maxHistoryHeight: CGFloat = 54 * 4.5 + 6 * 4
 
     var body: some View {
@@ -61,15 +62,18 @@ struct PopoverView: View {
                                         .glass(RoundedRectangle(cornerRadius: 18, style: .continuous))
                                 }
                             }
+                            .padding(.bottom, bottomInset)   // letzte Karte kann bis über den Rand scrollen
                         }
                     }
                     .scrollIndicators(.automatic)
-                    .frame(height: min(CGFloat(older.count) * (cardHeight + cardGap) - cardGap, maxHistoryHeight))
+                    // reicht bis an den unteren Rand des Popovers (kein Abschneiden über dem Rand)
+                    .frame(height: min(CGFloat(older.count) * (cardHeight + cardGap) - cardGap, maxHistoryHeight) + bottomInset)
                     .clipShape(Rectangle())
                 }
             }
         }
-        .padding(10)
+        .padding([.top, .horizontal], 10)
+        .padding(.bottom, store.history.count > 1 ? 0 : 10)
         .frame(width: 310)
         .onAppear { Task { hasCapture = await CaptureAccess.check() } }
     }
