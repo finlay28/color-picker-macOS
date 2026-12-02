@@ -53,35 +53,16 @@ enum CaptureAccess {
     }
 }
 
-/// Langes, feines Fadenkreuz (wie beim Screenshot-Tool) mit Lücke in der Mitte.
-/// Schwarze Linie mit weißem Rand, damit es auf hellem und dunklem Grund sichtbar ist.
+/// Derselbe Fadenkreuz-Cursor wie beim macOS-Screenshot (⌘⇧4), direkt aus dem System geladen.
+/// Fallback: Standard-Fadenkreuz.
 enum PrecisionCursor {
     static let shared: NSCursor = {
-        let size: CGFloat = 49          // ungerade -> exakte Mitte
-        let c = size / 2
-        let gap: CGFloat = 4
-        let img = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
-            func arms(_ width: CGFloat, _ color: NSColor) {
-                color.setStroke()
-                let p = NSBezierPath()
-                p.lineWidth = width
-                p.lineCapStyle = .butt
-                p.move(to: NSPoint(x: 1, y: c));          p.line(to: NSPoint(x: c - gap, y: c))
-                p.move(to: NSPoint(x: c + gap, y: c));    p.line(to: NSPoint(x: size - 1, y: c))
-                p.move(to: NSPoint(x: c, y: 1));          p.line(to: NSPoint(x: c, y: c - gap))
-                p.move(to: NSPoint(x: c, y: c + gap));    p.line(to: NSPoint(x: c, y: size - 1))
-                p.stroke()
-            }
-            arms(3, NSColor.white.withAlphaComponent(0.9))   // Halo
-            arms(1, NSColor.black)                           // Linie
-            // kleiner Mittelpunkt
-            NSColor.white.withAlphaComponent(0.9).setFill()
-            NSBezierPath(ovalIn: NSRect(x: c - 1.5, y: c - 1.5, width: 3, height: 3)).fill()
-            NSColor.black.setFill()
-            NSBezierPath(ovalIn: NSRect(x: c - 0.75, y: c - 0.75, width: 1.5, height: 1.5)).fill()
-            return true
-        }
-        return NSCursor(image: img, hotSpot: NSPoint(x: c, y: c))
+        let dir = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/screenshotselection"
+        guard let img = NSImage(contentsOfFile: dir + "/cursor.pdf") else { return .crosshair }
+        let info = NSDictionary(contentsOfFile: dir + "/info.plist")
+        let hx = (info?["hotx"] as? NSNumber)?.doubleValue ?? Double(img.size.width / 2)
+        let hy = (info?["hoty"] as? NSNumber)?.doubleValue ?? Double(img.size.height / 2)
+        return NSCursor(image: img, hotSpot: NSPoint(x: hx, y: hy))
     }()
 }
 
